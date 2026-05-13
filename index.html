@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phishing Email Detector</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#050816;
+    color:#00ffee;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    overflow:hidden;
+}
+
+.container{
+    width:650px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid #00ffee;
+    border-radius:25px;
+    padding:30px;
+    backdrop-filter:blur(20px);
+    box-shadow:
+    0 0 20px #00ffee,
+    0 0 60px rgba(0,255,255,0.3);
+    animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+    from{
+        box-shadow:0 0 20px #00ffee;
+    }
+    to{
+        box-shadow:
+        0 0 40px #00ffee,
+        0 0 80px #00ffee;
+    }
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    text-shadow:0 0 15px #00ffee;
+}
+
+textarea{
+    width:100%;
+    height:180px;
+    background:#0a1120;
+    color:#00ffee;
+    border:2px solid #00ffee;
+    border-radius:15px;
+    padding:15px;
+    font-size:16px;
+    outline:none;
+}
+
+button{
+    width:100%;
+    margin-top:20px;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    background:#00ffee;
+    color:#000;
+    font-size:18px;
+    cursor:pointer;
+    box-shadow:0 0 20px #00ffee;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.03);
+    box-shadow:
+    0 0 30px #00ffee,
+    0 0 50px #00ffee;
+}
+
+#loading{
+    display:none;
+    margin-top:20px;
+}
+
+.progress{
+    height:15px;
+    background:#111;
+    border-radius:20px;
+    overflow:hidden;
+    border:1px solid #00ffee;
+}
+
+.progress-bar{
+    width:0%;
+    height:100%;
+    background:linear-gradient(90deg,#00ffee,#00ff88);
+    box-shadow:0 0 20px #00ffee;
+}
+
+#result{
+    margin-top:25px;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+}
+
+.safe{
+    color:#00ff88;
+}
+
+.phishing{
+    color:#ff4d4d;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>AI Phishing Email Detector</h1>
+
+    <textarea id="emailText"
+    placeholder="Paste email content here..."></textarea>
+
+    <button onclick="scanEmail()">
+        Scan Email
+    </button>
+
+    <div id="loading">
+        <br>
+        <div class="progress">
+            <div class="progress-bar"
+            id="bar"></div>
+        </div>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+function scanEmail(){
+
+    let text =
+    document.getElementById("emailText")
+    .value.toLowerCase();
+
+    if(text===""){
+        alert("Paste an email first!");
+        return;
+    }
+
+    document.getElementById("loading")
+    .style.display="block";
+
+    let bar =
+    document.getElementById("bar");
+
+    let result =
+    document.getElementById("result");
+
+    result.innerHTML="";
+    bar.style.width="0%";
+
+    let phishingWords=[
+        "urgent",
+        "click here",
+        "password",
+        "verify",
+        "bank",
+        "otp",
+        "free",
+        "winner",
+        "claim",
+        "login",
+        "account blocked",
+        "limited time"
+    ];
+
+    let progress=0;
+
+    let interval=setInterval(()=>{
+
+        progress+=2;
+        bar.style.width=
+        progress+"%";
+
+        if(progress>=100){
+
+            clearInterval(interval);
+
+            let score=0;
+
+            phishingWords.forEach(word=>{
+                if(text.includes(word)){
+                    score++;
+                }
+            });
+
+            if(score>=2){
+
+                result.innerHTML=
+                `<span class="phishing">
+                ⚠ PHISHING EMAIL DETECTED
+                </span><br>
+                Risk Score: ${score}`;
+
+            } else {
+
+                result.innerHTML=
+                `<span class="safe">
+                ✅ SAFE EMAIL
+                </span><br>
+                Risk Score: ${score}`;
+            }
+        }
+
+    },40);
+}
+</script>
+
+</body>
+</html>
